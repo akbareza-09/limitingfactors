@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ecology – Interactive Module on Limiting Factors</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+
+  /* NAV */
+  nav { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 24px #0004; }
+  .nav-inner { max-width: 1100px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-icon { background: #2563eb; border-radius: 10px; padding: 8px; display: flex; }
+  .nav-title { font-size: 1.1rem; font-weight: 900; letter-spacing: -0.5px; }
+  .nav-title span { color: #60a5fa; font-weight: 300; font-style: italic; }
+  .tab-bar { display: flex; background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 4px; gap: 4px; }
+  .tab-btn { padding: 8px 20px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: none; background: transparent; color: #94a3b8; transition: all .2s; }
+  .tab-btn.active { background: #2563eb; color: #fff; box-shadow: 0 4px 14px #2563eb55; }
+
+  /* MAIN */
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 48px; }
+
+  /* SECTIONS */
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 2rem; padding: 32px; box-shadow: 0 1px 4px #0001; }
+  .card-dark { background: #18181b; color: #fff; border-radius: 2rem; padding: 40px; box-shadow: 0 8px 48px #0006; }
+  .section-title { font-size: 1.75rem; font-weight: 900; color: #1e293b; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
+  .section-title svg { width: 24px; height: 24px; }
+
+  /* LIEBIG */
+  .liebig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  @media(max-width:700px){.liebig-grid{grid-template-columns:1fr;}}
+  .bar-area { position: relative; height: 280px; background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 1.5rem; display: flex; align-items: flex-end; justify-content: center; gap: 16px; padding: 32px 24px; overflow: hidden; }
+  .yield-bg { position: absolute; bottom: 0; left: 0; width: 100%; transition: height .8s ease; }
+  .bar { border-radius: 12px 12px 0 0; width: 56px; position: relative; transition: height .5s ease; }
+  .bar-n { background: #10b981; }
+  .bar-p { background: #14b8a6; }
+  .bar-label { position: absolute; top: -22px; width: 100%; text-align: center; font-size: 10px; font-weight: 900; }
+  .mode-toggle { display: flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px; gap: 4px; }
+  .mode-btn { padding: 8px 20px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: none; background: transparent; color: #94a3b8; transition: all .2s; }
+  .mode-btn.active-trad { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px #0001; }
+  .mode-btn.active-syn { background: #2563eb; color: #fff; box-shadow: 0 4px 14px #2563eb55; }
+  .slider-group { display: flex; flex-direction: column; gap: 24px; }
+  .slider-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 8px; }
+  input[type=range] { width: 100%; cursor: pointer; }
+  input[type=range].n { accent-color: #10b981; }
+  input[type=range].p { accent-color: #14b8a6; }
+  input[type=range].slate { accent-color: #334155; }
+  input[type=range].blue { accent-color: #2563eb; }
+  input[type=range].amber { accent-color: #f59e0b; }
+  input[type=range].emerald { accent-color: #10b981; }
+
+  /* SHELFORD */
+  .shelford-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; align-items: center; }
+  @media(max-width:700px){.shelford-grid{grid-template-columns:1fr;}}
+  .tolerance-track { height: 72px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; position: relative; overflow: hidden; display: flex; align-items: center; margin-bottom: 24px; }
+  .zone-bad-l { position: absolute; left: 0; height: 100%; background: rgba(239,68,68,.08); border-right: 1px solid #fca5a5; }
+  .zone-ok { position: absolute; height: 100%; background: rgba(16,185,129,.08); border: 2px solid #6ee7b7; transition: width .5s, left .5s; }
+  .zone-bad-r { position: absolute; right: 0; height: 100%; background: rgba(239,68,68,.08); border-left: 1px solid #fca5a5; }
+  .tolerance-dot { position: absolute; width: 52px; height: 52px; border-radius: 14px; border: 3px solid #fff; box-shadow: 0 4px 24px #0003; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 22px; transition: left .2s, background .3s; transform: translateX(-50%); }
+  .zone-card { padding: 28px; border-radius: 1.5rem; border: 2px solid; text-align: center; transition: all .3s; }
+  .zone-card h4 { font-size: 1.1rem; font-weight: 900; }
+  .specialist-toggle { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .toggle-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  .toggle-pill { display: flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px; gap: 4px; }
+  .toggle-opt { padding: 6px 16px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: none; background: transparent; color: #94a3b8; transition: all .2s; }
+  .toggle-opt.active { background: #fff; color: #0f172a; box-shadow: 0 2px 8px #0001; border: 1px solid #e2e8f0; }
+
+  /* WATERSHED */
+  .watershed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  @media(max-width:700px){.watershed-grid{grid-template-columns:1fr;}}
+  .ws-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: rgba(255,255,255,.05); padding: 24px; border-radius: 1.5rem; border: 1px solid rgba(255,255,255,.08); margin-top: 24px; }
+  .ws-meta-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px; }
+  .ws-viz { border: 3px solid rgba(255,255,255,.08); border-radius: 2rem; position: relative; overflow: hidden; background: rgba(39,39,42,.4); display: flex; align-items: flex-end; padding: 32px; min-height: 240px; }
+  .bugs-row { display: flex; justify-content: space-around; width: 100%; }
+  .bug-icon { animation: bounce 1s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+
+  /* WHITTAKER */
+  .whittaker-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 48px; }
+  @media(max-width:700px){.whittaker-grid{grid-template-columns:1fr;}}
+  .biome-display { background: #0f172a; color: #fff; border-radius: 1.5rem; padding: 20px; text-align: center; margin-top: 16px; }
+  .biome-display small { font-size: 10px; color: #60a5fa; font-weight: 900; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .biome-display strong { font-size: 1.1rem; font-weight: 900; }
+  .climograph { position: relative; border: 2px solid #e2e8f0; border-radius: 1.5rem; overflow: hidden; background: #f8fafc; aspect-ratio: 4/3; padding: 40px 32px 48px 48px; }
+  .climo-axis { position: absolute; left: 48px; right: 32px; bottom: 48px; top: 40px; border-left: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1; }
+  .climo-label-x { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; }
+  .climo-label-y { position: absolute; left: 8px; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; white-space: nowrap; }
+  .biome-text { position: absolute; font-size: 7px; font-weight: 900; line-height: 1.4; }
+  .climo-dot { position: absolute; width: 20px; height: 20px; background: #2563eb; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 12px #2563eb99; transition: left .3s, bottom .3s; transform: translate(-50%, 50%); z-index: 10; }
+
+  /* CANOPY */
+  .canopy-scene { position: relative; height: 220px; background: #18181b; border-radius: 2rem; display: flex; align-items: flex-end; padding: 0 48px; overflow: hidden; }
+  .canopy-overlay { position: absolute; inset: 0; transition: opacity .7s; }
+  .canopy-shoots { display: flex; gap: 8px; transition: all .8s; }
+  .shoot { width: 8px; border-radius: 999px; background: #84cc16; animation: grow 1.5s infinite alternate; }
+  @keyframes grow { from{transform:scaleY(0.7)} to{transform:scaleY(1)} }
+  .canopy-roof { position: absolute; top: 0; left: 0; right: 0; height: 72px; background: #14532d; border-radius: 0 0 3rem 3rem; transition: transform .7s; }
+  .canopy-gap-glow { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 100%; background: radial-gradient(ellipse at top, rgba(251,191,36,.15) 0%, transparent 70%); pointer-events: none; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.6}50%{opacity:1} }
+  .canopy-toggle { display: flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px; gap: 4px; }
+  .canopy-btn { padding: 8px 20px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: none; background: transparent; color: #94a3b8; transition: all .2s; }
+  .canopy-btn.active { background: #fff; color: #0f172a; box-shadow: 0 2px 8px #0001; border: 1px solid #e2e8f0; }
+
+  /* DISPERSAL */
+  .dispersal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  @media(max-width:700px){.dispersal-grid{grid-template-columns:1fr;}}
+  .dispersal-scene { position: relative; height: 220px; background: #18181b; border-radius: 2rem; overflow: hidden; }
+  .dispersal-source { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dispersal-label { font-size: 7px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .seed-dot { position: absolute; border-radius: 50%; transition: all .6s ease; }
+
+  /* DISEASE */
+  .disease-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; }
+  @media(max-width:700px){.disease-grid{grid-template-columns:1fr;}}
+  .disease-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .disease-card { padding: 16px; border-radius: 1.5rem; border: 2px solid; transition: all .3s; }
+  .mountain-scene { position: relative; height: 280px; background: #0f172a; border-radius: 2rem; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .elevation-bar { position: absolute; right: 32px; top: 32px; bottom: 32px; width: 4px; background: rgba(255,255,255,.1); border-radius: 99px; }
+  .elevation-indicator { position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; right: -6px; transition: bottom .3s; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px #0004; }
+  .elevation-indicator::after { content:''; width: 6px; height: 6px; background: #2563eb; border-radius: 50%; }
+  .birds-group { display: flex; gap: 16px; transition: all .5s; }
+  .mosquito-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; transition: all .5s; }
+
+  /* FOOTER */
+  footer { padding: 64px 0; text-align: center; color: #94a3b8; }
+  footer p { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 6px; }
+  footer span { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; display: block; color: #64748b; }
+
+  /* UTILS */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .mt-4 { margin-top: 16px; }
+  .mt-2 { margin-top: 8px; }
+  .mb-4 { margin-bottom: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .text-xs { font-size: 11px; }
+  .text-sm { font-size: 13px; }
+  .font-bold { font-weight: 700; }
+  .font-black { font-weight: 900; }
+  .uppercase { text-transform: uppercase; }
+  .text-slate { color: #64748b; }
+  .leading-relaxed { line-height: 1.7; }
+  .p-3 { padding: 12px; }
+  .rounded-2xl { border-radius: 1rem; }
+  .hidden { display: none; }
+  .section-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+  .info-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,.15); color: #34d399; padding: 6px 14px; border-radius: 999px; font-size: 10px; font-weight: 900; text-transform: uppercase; border: 1px solid rgba(16,185,129,.25); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      </div>
+      <div class="nav-title">Ecology <span>interactive module on limiting factors</span></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('theory')">1. THEORETICAL BASIS</button>
+      <button class="tab-btn" onclick="switchTab('field')">2. FIELD STUDIES</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ======== TAB 1: THEORY ======== -->
+  <div id="tab-theory">
+
+    <!-- LIEBIG -->
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0">Liebig's Law of the Minimum</h2>
+          <p class="text-sm text-slate mt-2">Growth is controlled by the scarcest essential resource.</p>
+        </div>
+        <div class="mode-toggle">
+          <button class="mode-btn active-trad" id="btn-trad" onclick="setMode('traditional')">Traditional</button>
+          <button class="mode-btn" id="btn-syn" onclick="setMode('synergy')">Synergy</button>
+        </div>
+      </div>
+      <div class="liebig-grid">
+        <div class="bar-area" id="bar-area">
+          <div class="yield-bg" id="yield-bg" style="background:rgba(251,191,36,.12);border-top:2px solid #f59e0b;"></div>
+          <div style="position:relative;display:flex;gap:16px;align-items:flex-end;height:100%;">
+            <div style="display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+              <div class="bar bar-n" id="bar-n" style="height:40%">
+                <span class="bar-label" style="color:#059669">N <span id="n-val">40</span></span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+              <div class="bar bar-p" id="bar-p" style="height:60%">
+                <span class="bar-label" style="color:#0d9488">P <span id="p-val">60</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slider-group">
+          <div>
+            <div class="slider-label">Nitrogen (N): <span id="n-display">40</span></div>
+            <input type="range" class="n" id="slider-n" min="0" max="100" value="40" oninput="updateLiebig()">
+          </div>
+          <div>
+            <div class="slider-label">Phosphorus (P): <span id="p-display">60</span></div>
+            <input type="range" class="p" id="slider-p" min="0" max="100" value="60" oninput="updateLiebig()">
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:1rem;padding:20px;text-align:center;">
+            <div class="slider-label">Predicted Yield</div>
+            <div id="yield-display" style="font-size:2rem;font-weight:900;color:#2563eb;">40%</div>
+            <div id="limiting-factor" style="font-size:11px;color:#64748b;margin-top:4px;">Limiting factor: N</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- LIEBIG REFLECT -->
+      <div style="margin-top:20px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:1.5rem;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-size:22px;line-height:1;">💡</span>
+        <div>
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#1e40af;margin-bottom:6px;">Think &amp; Reflect</div>
+          <p style="font-size:13px;color:#1e3a8a;line-height:1.7;margin-bottom:10px;"><strong>Q: You add more and more nitrogen to your crop, but yield stops increasing. Why?</strong><br/>Try setting N very high and P very low — what happens to yield? Now switch to Synergy mode. How does the relationship between nutrients change? Can you think of a real-world crop scenario where two nutrients interact synergistically?</p>
+          <div style="background:#dbeafe;border-radius:1rem;padding:12px 16px;">
+            <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#1e40af;margin-bottom:4px;">🌱 Ecological Insight</div>
+            <p style="font-size:12px;color:#1e3a8a;line-height:1.6;">Yield is capped by the <strong>most limiting resource</strong> — adding more of an already-abundant nutrient has no effect. This is why fertilising with only nitrogen when phosphorus is depleted is wasteful. In reality, nutrients often interact: adequate P improves root uptake of N, illustrating that the strict "barrel" model is a simplification. Liebig's Law works best as a first approximation in highly controlled systems.</p>
+          </div>
+        </div>
+      </div>
+
+<br>
+    <!-- SHELFORD -->
+    <div class="card">
+      <h2 class="section-title">Shelford's Law of Tolerance</h2>
+<p class="text-sm text-slate mt-2">While Liebig argued that growth is restricted solely by the <strong>scarcest resource (minimum factor)</strong>, Shelford demonstrated that an organism's success is determined by a complex set of conditions, where both too little and too much of any environmental factor can be limiting </p><br>
+      <div class="shelford-grid">
+        <div>
+          <div class="tolerance-track">
+            <div class="zone-bad-l" id="zone-bad-l" style="width:15%"></div>
+            <div class="zone-ok" id="zone-ok" style="left:15%;width:70%"></div>
+            <div class="zone-bad-r" id="zone-bad-r" style="width:15%"></div>
+            <div class="tolerance-dot" id="tol-dot" style="left:50%;background:#10b981;">🌿</div>
+          </div>
+          <input type="range" class="slate" id="slider-tol" min="0" max="100" value="50" oninput="updateTolerance()">
+          <div class="specialist-toggle mt-4">
+            <span class="toggle-label">Species type:</span>
+            <div class="toggle-pill">
+              <button class="toggle-opt active" id="btn-generalist" onclick="setSpecialist(false)">Generalist</button>
+              <button class="toggle-opt" id="btn-specialist" onclick="setSpecialist(true)">Specialist</button>
+            </div>
+          </div>
+        </div>
+        <div class="zone-card" id="zone-card">
+          <h4 id="zone-label">Optimal Zone</h4>
+          <p style="font-size:11px;margin-top:6px;opacity:.7;" id="zone-desc">Conditions are favorable for growth and reproduction.</p>
+        </div>
+      </div>
+    </div>
+    <!-- SHELFORD REFLECT -->
+      <div style="margin-top:20px;background:#faf5ff;border:1px solid #e9d5ff;border-radius:1.5rem;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-size:22px;line-height:1;">💡</span>
+        <div>
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#6b21a8;margin-bottom:6px;">Think &amp; Reflect</div>
+          <p style="font-size:13px;color:#4c1d95;line-height:1.7;margin-bottom:10px;"><strong>Q: A specialist species survives in a very narrow range of conditions — what are the trade-offs of this strategy?</strong><br/>Move the slider to the edges. Notice how quickly a specialist reaches its zone of intolerance compared to a generalist. Why might a specialist still thrive in a stable environment? What happens to specialists when their habitat is disturbed or the climate shifts?</p>
+          <div style="background:#ede9fe;border-radius:1rem;padding:12px 16px;">
+            <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#6b21a8;margin-bottom:4px;">🌿 Ecological Insight</div>
+            <p style="font-size:12px;color:#4c1d95;line-height:1.6;">Specialists often outcompete generalists <em>within</em> their narrow optimum — they are highly efficient at exploiting a specific niche. But this comes at a cost: low resilience to environmental change. Climate change is particularly threatening to stenotopic species (narrow-tolerance specialists) because their optimal range may shift geographically faster than they can disperse or adapt.</p>
+          </div>
+        </div>
+      </div>
+<br>
+    <!-- WATERSHED -->
+    <div class="card-dark">
+      <div class="watershed-grid">
+        <div>
+          <div class="info-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            Indicator Species Activity
+          </div>
+          <h2 style="font-size:1.8rem;font-weight:900;line-height:1.2;margin:12px 0">Watershed Health<br/><span style="color:#34d399">&amp; Macroinvertebrates</span></h2>
+          <p style="color:#94a3b8;font-size:13px;line-height:1.7;max-width:380px;margin-bottom:24px;">Larvae are <strong style="color:#e2e8f0">stenotopic</strong>. As forest cover changes, the stream environment shifts, favoring different "Functional Feeding Groups."</p>
+          <div class="slider-label" style="color:#64748b">Forest Cover: <span id="forest-display">85</span>%</div>
+          <input type="range" class="emerald" id="slider-forest" min="0" max="100" value="85" oninput="updateWatershed()" style="margin:8px 0 24px;">
+          <div class="ws-meta" style="grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <span class="ws-meta-label">Dominant Group</span>
+              <div id="ws-group" style="font-size:1.1rem;font-weight:900;color:#34d399">Shredders</div>
+            </div>
+            <div>
+              <span class="ws-meta-label">Diet Source</span>
+              <div id="ws-diet" style="font-size:13px;font-weight:700;color:#e2e8f0">Coarse Leaf Litter (Detritus)</div>
+            </div>
+          </div>
+          <div id="ws-status-badge" style="margin-top:16px;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:1rem;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.25);transition:all .4s;">
+            <span id="ws-status-icon" style="font-size:20px;">✅</span>
+            <div>
+              <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#64748b;margin-bottom:2px;">Stream Health Status</div>
+              <div id="ws-status-text" style="font-size:15px;font-weight:900;color:#34d399;transition:color .4s;">Good — Healthy Ecosystem</div>
+            </div>
+          </div>
+        </div>
+        <div class="ws-viz">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.15;">
+            <svg id="ws-bg-icon" xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          </div>
+          <div class="bugs-row" id="bugs-row">
+            <!-- bugs injected by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+<br>
+<!-- WATERSHED REFLECT -->
+    <div style="background:#1c2c1c;border:1px solid rgba(52,211,153,.2);border-radius:1.5rem;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;">
+      <span style="font-size:22px;line-height:1;">💡</span>
+      <div>
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#34d399;margin-bottom:6px;">Think &amp; Reflect</div>
+        <p style="font-size:13px;color:#a7f3d0;line-height:1.7;margin-bottom:10px;"><strong>Q: A stream flows through a heavily logged watershed — which invertebrate group would you expect to dominate, and why?</strong><br/>Drag the forest cover slider from 100% down to 0%. Notice how the dominant feeding group shifts. Why does reduced canopy cover change food availability for stream invertebrates? Could a single species function as an early-warning indicator before water quality visually deteriorates?</p>
+        <div style="background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.15);border-radius:1rem;padding:12px 16px;">
+          <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#34d399;margin-bottom:4px;">🐛 Ecological Insight</div>
+          <p style="font-size:12px;color:#d1fae5;line-height:1.6;">As forest cover declines, leaf litter inputs to the stream drop sharply — removing the primary food source for <strong>shredders</strong>. With less canopy, more sunlight reaches the water, fuelling algal growth and favouring <strong>scrapers and filter feeders</strong>. This shift in functional feeding groups mirrors stream degradation long before chemical indicators change, making macroinvertebrates powerful, cost-effective <em>bioindicators</em> of watershed health.</p>
+        </div>
+      </div>
+    </div>
+
+
+  </div><!-- end tab-theory -->
+
+  <!-- ======== TAB 2: FIELD ======== -->
+  <div id="tab-field" class="hidden">
+
+    <!-- INTRO BANNER -->
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);border-radius:2rem;padding:40px 48px;color:#fff;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;opacity:.07;background:repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%);background-size:20px 20px;"></div>
+      <div style="position:relative;z-index:2;">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.3);color:#93c5fd;padding:6px 16px;border-radius:999px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;margin-bottom:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Field Studies — Page 2
+        </div>
+        <h2 style="font-size:2rem;font-weight:900;line-height:1.25;margin-bottom:16px;">Abiotic &amp; Biotic Factors in the Field</h2>
+        <p style="font-size:14px;color:#94a3b8;line-height:1.8;max-width:680px;">In this section, you will explore how <strong style="color:#60a5fa">abiotic factors</strong> — such as temperature, precipitation, and light — and <strong style="color:#34d399">biotic factors</strong> — such as dispersal agents and disease vectors — jointly limit the <em>distribution</em> and <em>abundance</em> of organisms. Use the interactive simulations below to observe, question, and reflect on these ecological processes.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;">
+          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:10px 18px;font-size:12px;font-weight:700;color:#e2e8f0;">🌡️ Climate &amp; Biome Distribution</div>
+          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:10px 18px;font-size:12px;font-weight:700;color:#e2e8f0;">🌳 Light &amp; Canopy Dynamics</div>
+          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:10px 18px;font-size:12px;font-weight:700;color:#e2e8f0;">🌱 Seed Dispersal Vectors</div>
+          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:1rem;padding:10px 18px;font-size:12px;font-weight:700;color:#e2e8f0;">🦟 Disease &amp; Elevation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHITTAKER -->
+    <div class="card">
+      <h2 class="section-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        Whittaker Biome Climograph
+      </h2>
+      <div class="whittaker-grid">
+        <div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:1.5rem;padding:24px;">
+            <div class="slider-label">Temperature: <span id="temp-display">20</span>°C</div>
+            <input type="range" class="blue" id="slider-temp" min="-15" max="30" value="20" oninput="updateWhittaker()">
+            <div class="slider-label mt-4">Precipitation: <span id="precip-display">150</span>cm</div>
+            <input type="range" class="blue" id="slider-precip" min="0" max="450" value="150" oninput="updateWhittaker()">
+          </div>
+          <div class="biome-display">
+            <small>Current Biome</small>
+            <strong id="biome-name">Temperate Deciduous Forest</strong>
+          </div>
+        </div>
+        <div class="climograph">
+          <div class="climo-axis">
+            <span class="climo-label-x">Precipitation (cm)</span>
+            <span class="climo-label-y">Temperature (°C)</span>
+            <span class="biome-text" style="top:5%;right:5%;color:#064e3b;text-align:right;">TROPICAL<br/>RAINFOREST</span>
+            <span class="biome-text" style="top:35%;right:10%;color:#065f46;">TROPICAL SEASONAL<br/>FOREST/SAVANNA</span>
+            <span class="biome-text" style="bottom:15%;right:5%;color:#b45309;">SUBTROPICAL<br/>DESERT</span>
+            <span class="biome-text" style="top:35%;left:45%;color:#0f766e;">TEMPERATE<br/>RAINFOREST</span>
+            <span class="biome-text" style="top:50%;left:50%;color:#15803d;">TEMPERATE DECIDUOUS<br/>FOREST</span>
+            <span class="biome-text" style="bottom:35%;left:40%;color:#4d7c0f;">WOODLAND/<br/>SHRUBLAND</span>
+            <span class="biome-text" style="bottom:10%;left:30%;color:#92400e;">TEMPERATE<br/>GRASSLAND/DESERT</span>
+            <span class="biome-text" style="top:70%;left:10%;color:#334155;">BOREAL FOREST</span>
+            <span class="biome-text" style="bottom:5%;left:5%;color:#64748b;">TUNDRA</span>
+            <div class="climo-dot" id="climo-dot" style="left:33%;bottom:77%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANOPY GAP -->
+    <div class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="margin-bottom:4px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            Canopy Gap Dynamics
+          </h2>
+          <p style="font-size:13px;color:#64748b;max-width:520px;">Light is a key <strong>abiotic limiting factor</strong> in forest ecosystems. Toggle between a closed and open canopy to observe how light availability controls understorey plant growth.</p>
+        </div>
+        <div class="canopy-toggle">
+          <button class="canopy-btn active" id="btn-intact" onclick="setCanopy('intact')">🌑 Closed Canopy</button>
+          <button class="canopy-btn" id="btn-gap" onclick="setCanopy('gap')">☀️ Open Gap</button>
+        </div>
+      </div>
+
+      <!-- SCENE -->
+      <div style="position:relative;height:320px;background:linear-gradient(180deg,#1a0a00 0%,#0d1f0e 40%,#1a3a1a 100%);border-radius:2rem;overflow:hidden;display:flex;align-items:flex-end;" id="canopy-scene">
+
+        <!-- Sky / sunlight beam -->
+        <div id="sun-beam" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:160px;height:100%;background:radial-gradient(ellipse at top,rgba(253,224,71,.18) 0%,transparent 70%);pointer-events:none;opacity:0;transition:opacity .8s;"></div>
+        <div id="sun-icon" style="position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:36px;opacity:0;transition:opacity .8s;filter:drop-shadow(0 0 16px #fde047);">☀️</div>
+
+        <!-- LEFT tall mature trees (always visible) -->
+        <div style="position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;gap:4px;z-index:4;">
+          <!-- Tree 1 -->
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:70px;height:130px;background:radial-gradient(ellipse at 40% 40%,#166534,#052e16);border-radius:50% 50% 30% 30%;"></div>
+            <div style="width:12px;height:80px;background:#3f2d1e;border-radius:4px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px;">
+            <div style="width:55px;height:100px;background:radial-gradient(ellipse at 40% 40%,#15803d,#052e16);border-radius:50% 50% 30% 30%;"></div>
+            <div style="width:10px;height:60px;background:#3f2d1e;border-radius:4px;"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT tall mature trees (always visible) -->
+        <div style="position:absolute;right:0;bottom:0;display:flex;align-items:flex-end;gap:4px;z-index:4;">
+          <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:12px;">
+            <div style="width:55px;height:110px;background:radial-gradient(ellipse at 40% 40%,#15803d,#052e16);border-radius:50% 50% 30% 30%;"></div>
+            <div style="width:10px;height:70px;background:#3f2d1e;border-radius:4px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:70px;height:140px;background:radial-gradient(ellipse at 40% 40%,#166534,#052e16);border-radius:50% 50% 30% 30%;"></div>
+            <div style="width:12px;height:90px;background:#3f2d1e;border-radius:4px;"></div>
+          </div>
+        </div>
+
+        <!-- CLOSED CANOPY roof (slides away on gap) -->
+        <div id="canopy-roof" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:280px;height:110px;background:linear-gradient(180deg,#052e16 0%,#166534 100%);border-radius:0 0 60% 60%;z-index:5;transition:transform .8s ease;"></div>
+        <!-- Canopy label -->
+        <div id="canopy-label" style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(5,46,22,.85);color:#86efac;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;padding:4px 14px;border-radius:999px;z-index:6;transition:opacity .5s;">CLOSED CANOPY</div>
+
+        <!-- FOREST FLOOR base -->
+        <div style="position:absolute;bottom:0;left:0;right:0;height:48px;background:linear-gradient(180deg,#2d1b0e,#1a0f07);z-index:2;border-radius:0 0 2rem 2rem;"></div>
+
+        <!-- DARK GROUND COVER (closed) -->
+        <div id="dark-floor" style="position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;z-index:3;transition:opacity .6s;">
+          <!-- sparse, etiolated shade plants -->
+          <div style="width:6px;height:28px;background:#1a3a1a;border-radius:3px;transform:rotate(-8deg);"></div>
+          <div style="width:5px;height:18px;background:#1a3a1a;border-radius:3px;transform:rotate(5deg);"></div>
+          <div style="width:6px;height:24px;background:#1a3a1a;border-radius:3px;"></div>
+          <div style="width:4px;height:14px;background:#1a3a1a;border-radius:3px;transform:rotate(-4deg);"></div>
+        </div>
+
+        <!-- SEEDLINGS + GRASS (gap, hidden by default) -->
+        <div id="gap-plants" style="position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:8px;z-index:3;opacity:0;transition:opacity .8s .3s;">
+          <!-- grass blades -->
+          <div style="width:5px;height:36px;background:#84cc16;border-radius:3px;transform:rotate(-10deg);"></div>
+          <div style="width:4px;height:28px;background:#a3e635;border-radius:3px;transform:rotate(-4deg);"></div>
+          <!-- seedling 1 -->
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="display:flex;gap:3px;margin-bottom:2px;">
+              <div style="width:14px;height:10px;background:#4ade80;border-radius:50% 50% 0 50%;transform:rotate(-20deg);"></div>
+              <div style="width:14px;height:10px;background:#4ade80;border-radius:50% 50% 50% 0;transform:rotate(20deg);"></div>
+            </div>
+            <div style="width:3px;height:22px;background:#713f12;border-radius:2px;"></div>
+          </div>
+          <!-- seedling 2 (taller) -->
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="display:flex;gap:3px;margin-bottom:2px;">
+              <div style="width:16px;height:12px;background:#22c55e;border-radius:50% 50% 0 50%;transform:rotate(-15deg);"></div>
+              <div style="width:16px;height:12px;background:#22c55e;border-radius:50% 50% 50% 0;transform:rotate(15deg);"></div>
+            </div>
+            <div style="width:3px;height:32px;background:#713f12;border-radius:2px;"></div>
+          </div>
+          <!-- more grass -->
+          <div style="width:4px;height:30px;background:#84cc16;border-radius:3px;transform:rotate(6deg);"></div>
+          <div style="width:5px;height:22px;background:#a3e635;border-radius:3px;transform:rotate(12deg);"></div>
+          <!-- small herb -->
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div style="width:20px;height:8px;background:#86efac;border-radius:50%;margin-bottom:2px;"></div>
+            <div style="width:2px;height:16px;background:#713f12;border-radius:2px;"></div>
+          </div>
+        </div>
+
+        <!-- STATUS BADGE -->
+        <div id="canopy-status-badge" style="position:absolute;bottom:60px;right:20px;z-index:8;background:rgba(5,46,22,.9);border:1px solid #166534;border-radius:1rem;padding:8px 14px;font-size:11px;font-weight:800;color:#86efac;transition:all .5s;">
+          🌑 Low Light · Sparse Ground Cover, Seedling and Herbaceous Plant dominated
+        </div>
+      </div>
+
+      <!-- THINK PROMPT -->
+      <div style="margin-top:20px;background:#fefce8;border:1px solid #fde68a;border-radius:1.5rem;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-size:24px;line-height:1;">💡</span>
+        <div>
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#92400e;margin-bottom:6px;">Think &amp; Reflect</div>
+          <p style="font-size:13px;color:#78350f;line-height:1.7;">
+            <strong>Q: Why do seedlings and herbaceous plant able to grow and dominated the forest floor under an intact forest canopy?</strong><br/>
+            Would <em>all</em> plant species benefit equally from a canopy shade? What happens if the gap is open or even becomes too large — could it introduce new limiting factors?
+          </p>
+        </div>
+      </div>
+
+      <!-- REFLECTION BOX -->
+      <div id="canopy-reflection" style="margin-top:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:1.5rem;padding:20px 24px;transition:all .5s;">
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#166534;margin-bottom:8px;">🌿 Ecological Insight</div>
+        <p id="canopy-reflection-text" style="font-size:13px;color:#14532d;line-height:1.7;">Under a <strong>closed canopy</strong>, light is the primary limiting factor. Only deeply shade-tolerant species such as seedling and herbaceous plant can persist on the forest floor. Seedling recruitment is negligible but will increase once the <strong>canopy open/gap canopy</strong> (<em>naturally such as tree fall or cyclone, unnatural such as logging</em>). The open canopy also stimulate the growth of sun-loving plant such as grass.</p>
+      </div>
+    </div>
+
+    <!-- DISPERSAL -->
+    <div class="card">
+      <div class="flex items-center gap-4 mb-4" style="margin-bottom:32px;">
+        <div style="background:#d1fae5;color:#059669;padding:12px;border-radius:1rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        </div>
+        <h2 class="section-title" style="margin-bottom:0;">Dispersal Vectors &amp; Distance</h2>
+      </div>
+      <div class="dispersal-grid">
+        <!-- Wind -->
+        <div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:1.5rem;padding:20px;margin-bottom:16px;">
+            <div class="flex items-center gap-3 mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" stroke="#3b82f6" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+              <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;">Wind Velocity: <span id="wind-label">Moderate</span></span>
+            </div>
+            <input type="range" class="blue" id="slider-wind" min="0" max="100" value="20" oninput="updateDispersal()">
+          </div>
+          <div class="dispersal-scene">
+            <div class="dispersal-source">
+              <!-- Proper tree: canopy + trunk -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="52" height="64" viewBox="0 0 52 64">
+                <rect x="22" y="42" width="8" height="22" rx="3" fill="#5c3d1e"/>
+                <ellipse cx="26" cy="26" rx="22" ry="20" fill="#166534"/>
+                <ellipse cx="26" cy="20" rx="16" ry="14" fill="#15803d"/>
+                <ellipse cx="26" cy="14" rx="10" ry="9" fill="#22c55e"/>
+              </svg>
+              <span class="dispersal-label" style="color:#60a5fa;margin-top:4px;">WIND-DISPERSED</span>
+            </div>
+            <div id="wind-seeds"></div>
+          </div>
+        </div>
+        <!-- Animal -->
+        <div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:1.5rem;padding:20px;margin-bottom:16px;">
+            <div class="flex items-center gap-3 mb-2">
+              <!-- Bird icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><path d="M22 4s-3 1-5.5 1C14 5 12 3 10 3 6 3 3 6 3 10c0 1.5.4 2.9 1 4L2 22l6-1.5c1.2.9 2.6 1.5 4 1.5 4 0 8-3 8-7 0-1-.2-2-.6-2.8C21 11 22 9 22 4z"/></svg>
+              <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;">Animal Disperser Abundance: <span id="animal-display">30</span>%</span>
+            </div>
+            <input type="range" class="amber" id="slider-animal" min="0" max="100" value="30" oninput="updateDispersal()">
+          </div>
+          <div class="dispersal-scene">
+            <div class="dispersal-source">
+              <!-- Same proper tree, slightly darker -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="52" height="64" viewBox="0 0 52 64">
+                <rect x="22" y="42" width="8" height="22" rx="3" fill="#44290e"/>
+                <ellipse cx="26" cy="26" rx="22" ry="20" fill="#052e16"/>
+                <ellipse cx="26" cy="20" rx="16" ry="14" fill="#14532d"/>
+                <ellipse cx="26" cy="14" rx="10" ry="9" fill="#166534"/>
+              </svg>
+              <span class="dispersal-label" style="color:#f59e0b;margin-top:4px;">ANIMAL-DISPERSED</span>
+            </div>
+            <div id="animal-seeds"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- THINK PROMPT -->
+      <div style="margin-top:20px;background:#fefce8;border:1px solid #fde68a;border-radius:1.5rem;padding:20px 24px;display:flex;gap:16px;align-items:flex-start;">
+        <span style="font-size:24px;line-height:1;">💡</span>
+        <div>
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#92400e;margin-bottom:6px;">Think &amp; Reflect</div>
+          <p style="font-size:13px;color:#78350f;line-height:1.7;">
+            <strong>Q: How does the different traits (wind and animal-dispersed tree) limit their distribution and abundance?</strong><br/>
+            Would <em>all</em> plant species benefit equally from wind or the animal? 
+          </p>
+        </div>
+      </div>
+
+     <br>
+    <!-- DISEASE / HAWAII BIRDS -->
+    <div class="card">
+      <div class="flex items-center gap-4" style="margin-bottom:32px;">
+        <div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:1rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h2 class="section-title" style="margin-bottom:0">Biotic Matrix: Disease &amp; Parasitism</h2>
+      </div>
+      <div class="disease-grid">
+        <div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:1.5rem;padding:24px;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#64748b;letter-spacing:2px;margin-bottom:12px;">Hawaii Case Study: Avian Malaria</div>
+            <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:20px;">Native Hawaiian birds are restricted to high elevations where temperatures are too low for malarial vectors (mosquitoes).</p>
+            <div class="slider-label">Current Elevation: <span id="elev-display">500</span>m</div>
+            <input type="range" class="blue" id="slider-elev" min="0" max="3000" value="500" oninput="updateDisease()">
+          </div>
+          <div class="disease-cards">
+            <div class="disease-card" id="bird-card" style="background:#f0fdf4;border-color:#bbf7d0;opacity:.4">
+              <!-- Bird icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24"><path d="M22 4s-3 1-5.5 1C14 5 12 3 10 3 6 3 3 6 3 10c0 1.5.4 2.9 1 4L2 22l6-1.5c1.2.9 2.6 1.5 4 1.5 4 0 8-3 8-7 0-1-.2-2-.6-2.8C21 11 22 9 22 4z"/></svg>
+              <p style="font-size:10px;font-weight:900;text-transform:uppercase;margin:8px 0 2px;">Native Birds</p>
+              <p id="bird-status" style="font-size:14px;font-weight:700;">Absent</p>
+            </div>
+            <div class="disease-card" id="bug-card" style="background:#fff1f2;border-color:#fecdd3;">
+              <!-- Mosquito icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="3" ry="4"/><path d="M12 13v8M9 21h6M6 6l-3-3M18 6l3-3M6 9H2M22 9h-4M7.5 4.5 5 2M16.5 4.5 19 2"/></svg>
+              <p style="font-size:10px;font-weight:900;text-transform:uppercase;margin:8px 0 2px;">Mosquitoes</p>
+              <p id="bug-status" style="font-size:14px;font-weight:700;">Abundant</p>
+            </div>
+          </div>
+        </div>
+        <div class="mountain-scene">
+          <svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" fill="none" stroke="#27272a" stroke-width="1.5" viewBox="0 0 24 24" style="position:absolute;opacity:.4"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+          <div style="position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:24px;">
+            <div class="birds-group" id="birds-group" style="opacity:0;transform:translateY(24px) scale(.5);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24" style="animation:bounce 1s .1s infinite"><path d="M22 4s-3 1-5.5 1C14 5 12 3 10 3 6 3 3 6 3 10c0 1.5.4 2.9 1 4L2 22l6-1.5c1.2.9 2.6 1.5 4 1.5 4 0 8-3 8-7 0-1-.2-2-.6-2.8C21 11 22 9 22 4z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24" style="animation:bounce 1s .3s infinite"><path d="M22 4s-3 1-5.5 1C14 5 12 3 10 3 6 3 3 6 3 10c0 1.5.4 2.9 1 4L2 22l6-1.5c1.2.9 2.6 1.5 4 1.5 4 0 8-3 8-7 0-1-.2-2-.6-2.8C21 11 22 9 22 4z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24" style="animation:bounce 1s .5s infinite"><path d="M22 4s-3 1-5.5 1C14 5 12 3 10 3 6 3 3 6 3 10c0 1.5.4 2.9 1 4L2 22l6-1.5c1.2.9 2.6 1.5 4 1.5 4 0 8-3 8-7 0-1-.2-2-.6-2.8C21 11 22 9 22 4z"/></svg>
+            </div>
+            <div class="mosquito-grid" id="mosquito-grid">
+              <!-- injected by JS -->
+            </div>
+          </div>
+          <div class="elevation-bar">
+            <div class="elevation-indicator" id="elev-indicator" style="bottom:16%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end tab-field -->
+</main>
+
+<footer>
+  <p>© 2026. Faculty of Biology Universitas Gadjah Mada</p>
+  <span>Ecology and Conservation Lab</span>
+</footer>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  mode: 'traditional',
+  N: 40, P: 60,
+  tolerance: 50,
+  specialist: false,
+  forestCover: 85,
+  temp: 20,
+  precip: 150,
+  canopy: 'intact',
+  wind: 20,
+  animal: 30,
+  elevation: 500
+};
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(tab) {
+  document.getElementById('tab-theory').classList.toggle('hidden', tab !== 'theory');
+  document.getElementById('tab-field').classList.toggle('hidden', tab !== 'field');
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'theory') || (i === 1 && tab === 'field'));
+  });
+  if (tab === 'field') { updateDispersal(); updateDisease(); }
+}
+
+// ============================================================
+// LIEBIG
+// ============================================================
+function setMode(m) {
+  state.mode = m;
+  document.getElementById('btn-trad').className = 'mode-btn' + (m === 'traditional' ? ' active-trad' : '');
+  document.getElementById('btn-syn').className = 'mode-btn' + (m === 'synergy' ? ' active-syn' : '');
+  updateLiebig();
+}
+
+function updateLiebig() {
+  state.N = parseInt(document.getElementById('slider-n').value);
+  state.P = parseInt(document.getElementById('slider-p').value);
+  document.getElementById('n-display').textContent = state.N;
+  document.getElementById('p-display').textContent = state.P;
+  document.getElementById('n-val').textContent = state.N;
+  document.getElementById('p-val').textContent = state.P;
+  document.getElementById('bar-n').style.height = state.N + '%';
+  document.getElementById('bar-p').style.height = state.P + '%';
+
+  const minFactor = Math.min(state.N, state.P);
+  const yld = state.mode === 'synergy'
+    ? Math.min(100, minFactor + (state.N * state.P / 300))
+    : minFactor;
+
+  document.getElementById('yield-bg').style.height = yld + '%';
+  document.getElementById('yield-bg').style.background = state.mode === 'synergy' ? 'rgba(59,130,246,.15)' : 'rgba(251,191,36,.12)';
+  document.getElementById('yield-bg').style.borderTop = state.mode === 'synergy' ? '2px solid #3b82f6' : '2px solid #f59e0b';
+  document.getElementById('yield-display').textContent = Math.round(yld) + '%';
+  const lf = state.N <= state.P ? 'N' : 'P';
+  document.getElementById('limiting-factor').textContent = state.mode === 'synergy' ? 'Synergistic interaction' : 'Limiting factor: ' + lf;
+}
+
+// ============================================================
+// SHELFORD
+// ============================================================
+function setSpecialist(v) {
+  state.specialist = v;
+  document.getElementById('btn-generalist').className = 'toggle-opt' + (!v ? ' active' : '');
+  document.getElementById('btn-specialist').className = 'toggle-opt' + (v ? ' active' : '');
+  updateTolerance();
+}
+
+function getZone(val) {
+  const low = state.specialist ? 35 : 15;
+  const high = state.specialist ? 65 : 85;
+  if (val < low || val > high) return { label: 'Zone of Intolerance', icon: '💀', bg: '#fef2f2', border: '#fca5a5', text: '#dc2626', desc: 'Conditions are lethal. The organism cannot survive.' };
+  if (val < (low + 15) || val > (high - 15)) return { label: 'Physiological Stress', icon: '⚠️', bg: '#fffbeb', border: '#fcd34d', text: '#d97706', desc: 'Conditions allow survival but growth and reproduction are limited.' };
+  return { label: 'Optimal Zone', icon: '🌿', bg: '#f0fdf4', border: '#86efac', text: '#16a34a', desc: 'Conditions are favorable for growth and reproduction.' };
+}
+
+function updateTolerance() {
+  state.tolerance = parseInt(document.getElementById('slider-tol').value);
+  const z = getZone(state.tolerance);
+  const low = state.specialist ? 35 : 15;
+  const high = state.specialist ? 65 : 85;
+  const okW = (high - low);
+  document.getElementById('zone-bad-l').style.width = low + '%';
+  document.getElementById('zone-ok').style.left = low + '%';
+  document.getElementById('zone-ok').style.width = okW + '%';
+  document.getElementById('zone-bad-r').style.width = (100 - high) + '%';
+  const dot = document.getElementById('tol-dot');
+  dot.style.left = state.tolerance + '%';
+  dot.style.background = z.text;
+  dot.textContent = z.icon;
+  const card = document.getElementById('zone-card');
+  card.style.background = z.bg;
+  card.style.borderColor = z.border;
+  card.style.color = z.text;
+  document.getElementById('zone-label').textContent = z.label;
+  document.getElementById('zone-desc').textContent = z.desc;
+}
+
+// ============================================================
+// WATERSHED
+// ============================================================
+function updateWatershed() {
+  state.forestCover = parseInt(document.getElementById('slider-forest').value);
+  document.getElementById('forest-display').textContent = state.forestCover;
+  let group, diet, color, statusText, statusIcon, statusBg, statusBorder;
+  if (state.forestCover > 70) {
+    group = 'Shredders'; diet = 'Coarse Leaf Litter (Detritus)'; color = '#34d399';
+    statusText = 'Good — Healthy Ecosystem'; statusIcon = '✅';
+    statusBg = 'rgba(52,211,153,.12)'; statusBorder = 'rgba(52,211,153,.25)';
+  } else if (state.forestCover > 40) {
+    group = 'Collectors'; diet = 'Fine Organic Particles'; color = '#fbbf24';
+    statusText = 'Moderate — Mildly Disturbed'; statusIcon = '⚠️';
+    statusBg = 'rgba(251,191,36,.12)'; statusBorder = 'rgba(251,191,36,.25)';
+  } else {
+    group = 'Filter Feeders / Scrapers'; diet = 'Algae & Silt Particles'; color = '#f87171';
+    statusText = 'Poor — Degraded Ecosystem'; statusIcon = '🔴';
+    statusBg = 'rgba(248,113,113,.12)'; statusBorder = 'rgba(248,113,113,.25)';
+  }
+  document.getElementById('ws-group').textContent = group;
+  document.getElementById('ws-group').style.color = color;
+  document.getElementById('ws-diet').textContent = diet;
+  document.getElementById('ws-status-text').textContent = statusText;
+  document.getElementById('ws-status-text').style.color = color;
+  document.getElementById('ws-status-icon').textContent = statusIcon;
+  const badge = document.getElementById('ws-status-badge');
+  badge.style.background = statusBg;
+  badge.style.borderColor = statusBorder;
+  // bugs
+  const row = document.getElementById('bugs-row');
+  row.innerHTML = Array.from({length:8}).map((_, i) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="${color}" stroke-width="2" viewBox="0 0 24 24" class="bug-icon" style="animation-delay:${i*0.2}s"><path d="M8 2l1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 0 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M22 13h-4M20.97 5c0 2.1-1.6 3.8-3.5 4"/></svg>`
+  ).join('');
+}
+
+// ============================================================
+// WHITTAKER
+// ============================================================
+function getWhittakerBiome(t, p) {
+  if (p < 50) return t < 5 ? "Tundra" : "Subtropical Desert";
+  if (p < 100) {
+    if (t < 0) return "Boreal Forest";
+    if (t < 20) return "Woodland / Shrubland";
+    return "Tropical Seasonal Forest / Savanna";
+  }
+  if (p < 200) {
+    if (t < 5) return "Boreal Forest";
+    if (t < 20) return "Temperate Deciduous Forest";
+    return "Tropical Seasonal Forest / Savanna";
+  }
+  if (t < 10) return "Temperate Rainforest";
+  if (t > 20) return "Tropical Rainforest";
+  return "Temperate Deciduous Forest";
+}
+
+function updateWhittaker() {
+  state.temp = parseInt(document.getElementById('slider-temp').value);
+  state.precip = parseInt(document.getElementById('slider-precip').value);
+  document.getElementById('temp-display').textContent = state.temp;
+  document.getElementById('precip-display').textContent = state.precip;
+  document.getElementById('biome-name').textContent = getWhittakerBiome(state.temp, state.precip);
+  const x = (state.precip / 450) * 100;
+  const y = ((state.temp + 15) / 45) * 100;
+  document.getElementById('climo-dot').style.left = x + '%';
+  document.getElementById('climo-dot').style.bottom = y + '%';
+}
+
+// ============================================================
+// CANOPY
+// ============================================================
+function setCanopy(c) {
+  state.canopy = c;
+  document.getElementById('btn-intact').className = 'canopy-btn' + (c === 'intact' ? ' active' : '');
+  document.getElementById('btn-gap').className = 'canopy-btn' + (c === 'gap' ? ' active' : '');
+
+  const roof = document.getElementById('canopy-roof');
+  const sunBeam = document.getElementById('sun-beam');
+  const sunIcon = document.getElementById('sun-icon');
+  const darkFloor = document.getElementById('dark-floor');
+  const gapPlants = document.getElementById('gap-plants');
+  const canopyLabel = document.getElementById('canopy-label');
+  const statusBadge = document.getElementById('canopy-status-badge');
+  const reflectionText = document.getElementById('canopy-reflection-text');
+  const reflectionBox = document.getElementById('canopy-reflection');
+
+  if (c === 'gap') {
+    roof.style.transform = 'translateX(-50%) translateY(-120%)';
+    sunBeam.style.opacity = '1';
+    sunIcon.style.opacity = '1';
+    darkFloor.style.opacity = '0';
+    gapPlants.style.opacity = '1';
+    canopyLabel.textContent = 'OPEN CANOPY GAP';
+    canopyLabel.style.background = 'rgba(120,53,15,.85)';
+    canopyLabel.style.color = '#fde68a';
+    statusBadge.textContent = '☀️ High Light · Rapid growth and recruitment of seedling & Graminoid (grass-like)';
+    statusBadge.style.background = 'rgba(120,53,15,.9)';
+    statusBadge.style.borderColor = '#92400e';
+    statusBadge.style.color = '#fde68a';
+    reflectionText.innerHTML = 'With the <strong>canopy open</strong>, light floods the forest floor — the previous limiting factor is removed. Seedling recruitment surges, grasses and herbs colonise rapidly, and shade-intolerant pioneer species gain a competitive advantage. This is a key mechanism of <em>gap-phase regeneration</em> in tropical and temperate forests.';
+    reflectionBox.style.background = '#fffbeb';
+    reflectionBox.style.borderColor = '#fcd34d';
+    reflectionBox.querySelector('div').style.color = '#92400e';
+    reflectionText.style.color = '#78350f';
+  } else {
+    roof.style.transform = 'translateX(-50%) translateY(0)';
+    sunBeam.style.opacity = '0';
+    sunIcon.style.opacity = '0';
+    darkFloor.style.opacity = '1';
+    gapPlants.style.opacity = '0';
+    canopyLabel.textContent = 'CLOSED CANOPY';
+    canopyLabel.style.background = 'rgba(5,46,22,.85)';
+    canopyLabel.style.color = '#86efac';
+    statusBadge.textContent = '🌑 Low Light · Sparse Ground Cover';
+    statusBadge.style.background = 'rgba(5,46,22,.9)';
+    statusBadge.style.borderColor = '#166534';
+    statusBadge.style.color = '#86efac';
+    reflectionText.innerHTML = 'Under a <strong>closed canopy</strong>, light is the primary limiting factor. Only deeply shade-tolerant species can persist on the forest floor. Seedling recruitment is negligible, and ground vegetation remains sparse and etiolated.';
+    reflectionBox.style.background = '#f0fdf4';
+    reflectionBox.style.borderColor = '#bbf7d0';
+    reflectionBox.querySelector('div').style.color = '#166534';
+    reflectionText.style.color = '#14532d';
+  }
+}
+
+// ============================================================
+// DISPERSAL
+// ============================================================
+function seedPos(windPower) {
+  const seeds = [];
+  for (let i = 0; i < 12; i++) {
+    seeds.push({
+      x: 15 + Math.random() * (windPower * 0.75 + 10),
+      y: 15 + Math.random() * 70
+    });
+  }
+  return seeds;
+}
+
+function updateDispersal() {
+  state.wind = parseInt(document.getElementById('slider-wind').value);
+  state.animal = parseInt(document.getElementById('slider-animal').value);
+  document.getElementById('animal-display').textContent = state.animal;
+  const wLabel = state.wind > 70 ? 'Strong Gale' : state.wind > 30 ? 'Moderate' : 'Low Breeze';
+  document.getElementById('wind-label').textContent = wLabel;
+
+  // Wind seeds
+  const ws = document.getElementById('wind-seeds');
+  ws.innerHTML = seedPos(state.wind).map(s =>
+    `<div style="position:absolute;width:6px;height:6px;background:rgba(191,219,254,.7);border-radius:50%;left:${s.x}%;top:${s.y}%;transition:all .6s;"></div>`
+  ).join('');
+
+  // Animal seeds
+  const as = document.getElementById('animal-seeds');
+  const activeCount = Math.floor(state.animal / 10) + 2;
+  let html = '';
+  for (let i = 0; i < 12; i++) {
+    const x = 15 + Math.random() * 75;
+    const y = 15 + Math.random() * 70;
+    const active = i < activeCount;
+    html += `<div style="position:absolute;width:8px;height:8px;background:#fbbf24;border-radius:50%;left:${x}%;top:${y}%;opacity:${active ? 1 : 0.1};transform:scale(${active ? 1 : 0.5});transition:all .6s;"></div>`;
+  }
+  as.innerHTML = html;
+}
+
+// ============================================================
+// DISEASE
+// ============================================================
+function updateDisease() {
+  state.elevation = parseInt(document.getElementById('slider-elev').value);
+  document.getElementById('elev-display').textContent = state.elevation;
+  const high = state.elevation >= 1500;
+
+  // Cards
+  const birdCard = document.getElementById('bird-card');
+  const bugCard = document.getElementById('bug-card');
+  birdCard.style.opacity = high ? '1' : '.4';
+  bugCard.style.opacity = high ? '.4' : '1';
+  document.getElementById('bird-status').textContent = high ? 'Common' : 'Absent';
+  document.getElementById('bug-status').textContent = high ? 'Rare' : 'Abundant';
+
+  // Elevation indicator
+  const pct = (state.elevation / 3000) * 100;
+  document.getElementById('elev-indicator').style.bottom = pct + '%';
+
+  // Birds
+  const birds = document.getElementById('birds-group');
+  birds.style.opacity = high ? '1' : '0';
+  birds.style.transform = high ? 'translateY(0) scale(1)' : 'translateY(24px) scale(.5)';
+
+  // Mosquitoes
+  const mq = document.getElementById('mosquito-grid');
+  mq.style.opacity = high ? '0' : '1';
+  mq.style.transform = high ? 'scale(1.5)' : 'scale(1)';
+  if (!mq.innerHTML) {
+    mq.innerHTML = Array.from({length:15}).map((_, i) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="rgba(248,113,113,.7)" stroke-width="2" viewBox="0 0 24 24" style="animation:pulse 1.2s ${i*0.08}s infinite"><ellipse cx="12" cy="9" rx="3" ry="4"/><path d="M12 13v8M9 21h6M6 6l-3-3M18 6l3-3M6 9H2M22 9h-4M7.5 4.5 5 2M16.5 4.5 19 2"/></svg>`
+    ).join('');
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateLiebig();
+updateTolerance();
+updateWatershed();
+updateWhittaker();
+updateDisease();
+</script>
+</body>
+</html>
